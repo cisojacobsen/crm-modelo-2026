@@ -25,6 +25,7 @@ export type Database = {
           note_id: string | null
           size_bytes: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -69,6 +70,7 @@ export type Database = {
           id: string
           lead_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -104,6 +106,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           concluida?: boolean
           concluida_em?: string | null
@@ -176,6 +179,7 @@ export type Database = {
           utm_term: string | null
           wbraid: string | null
         }
+        ComputedFields: never
         Insert: {
           cidade?: string | null
           created_at?: string
@@ -258,6 +262,7 @@ export type Database = {
           motivo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -284,6 +289,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -311,6 +317,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -330,7 +337,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      current_responsavel_ids: { Args: never; Returns: string[] }
+      current_responsavel_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

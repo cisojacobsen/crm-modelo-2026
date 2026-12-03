@@ -29,6 +29,13 @@
       "when": 1795786984148,
       "tag": "0003_fila_aberta_novos_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796331941514,
+      "tag": "0004_schema_base_crm_modelo",
+      "breakpoints": true
     }
   ]
 }
