@@ -121,11 +121,46 @@ export type LeadTracking = {
   wbraid?: string | null;
   gbraid?: string | null;
   referrer?: string | null;
+  meta_platform?: string | null;
+  meta_campaign_name?: string | null;
+  meta_adset_name?: string | null;
+  meta_ad_name?: string | null;
+  meta_form_name?: string | null;
+  meta_respostas_formulario?: unknown;
 };
+
+/** Converte as respostas do formulário Meta (lista pergunta/resposta, objeto ou texto) em texto legível. */
+export function formatMetaRespostas(value: unknown): string {
+  if (value == null || value === "") return "";
+  if (typeof value === "string") return value;
+  const pair = (q: unknown, a: unknown) =>
+    `${String(q)}: ${Array.isArray(a) ? a.join(", ") : String(a ?? "")}`;
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => {
+        if (item && typeof item === "object") {
+          const o = item as Record<string, unknown>;
+          const q = o["pergunta"] ?? o["question"] ?? o["name"] ?? o["label"];
+          const a = o["resposta"] ?? o["answer"] ?? o["values"] ?? o["value"];
+          if (q != null) return pair(q, a);
+          return JSON.stringify(item);
+        }
+        return String(item);
+      })
+      .join(" | ");
+  }
+  if (typeof value === "object") {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([q, a]) => pair(q, a))
+      .join(" | ");
+  }
+  return String(value);
+}
 
 /** Reconhece o canal do lead a partir de UTMs, click ids e referrer. */
 export function resolveChannel(lead: LeadTracking): string {
   if (lead.gclid || lead.wbraid || lead.gbraid) return "Google Ads";
+  if (lead.meta_campaign_name) return "Meta Ads";
   if (lead.utm_source) {
     const label = channelLabel(lead.utm_source);
     const medium = (lead.utm_medium ?? "").toLowerCase();
@@ -164,6 +199,12 @@ export function utmSummary(lead: LeadTracking & { utm_term?: string | null; utm_
   push("Conteúdo (utm_content)", lead.utm_content);
   push("Google Click ID", lead.gclid ?? lead.wbraid ?? lead.gbraid);
   push("Referrer", lead.referrer);
+  push("Meta: plataforma", lead.meta_platform);
+  push("Meta: campanha", lead.meta_campaign_name);
+  push("Meta: conjunto de anúncios", lead.meta_adset_name);
+  push("Meta: anúncio", lead.meta_ad_name);
+  push("Meta: formulário", lead.meta_form_name);
+  push("Meta: respostas do formulário", formatMetaRespostas(lead.meta_respostas_formulario));
   return rows;
 }
 

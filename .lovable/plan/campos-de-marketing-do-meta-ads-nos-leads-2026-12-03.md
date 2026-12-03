@@ -4,14 +4,16 @@ Adicionar à tabela de leads seis campos novos, todos opcionais, para guardar a 
 
 ## Campos
 
-| Campo | Conteúdo |
-|---|---|
-| meta_platform | Plataforma de origem (ex.: facebook, instagram) |
-| meta_campaign_name | Nome da campanha |
-| meta_adset_name | Nome do conjunto de anúncios |
-| meta_ad_name | Nome do anúncio |
-| meta_form_name | Nome do formulário instantâneo |
+
+| Campo                     | Conteúdo                                             |
+| ------------------------- | ---------------------------------------------------- |
+| meta_platform             | Plataforma de origem (ex.: facebook, instagram)      |
+| meta_campaign_name        | Nome da campanha                                     |
+| meta_adset_name           | Nome do conjunto de anúncios                         |
+| meta_ad_name              | Nome do anúncio                                      |
+| meta_form_name            | Nome do formulário instantâneo                       |
 | meta_respostas_formulario | Respostas das perguntas personalizadas do formulário |
+
 
 Nomes padronizados: `meta_plataform` vira `meta_platform` (grafia correta) e `meta_adsetName` vira `meta_adset_name`, seguindo o mesmo padrão dos demais campos. As integrações externas devem enviar com esses nomes.
 
@@ -24,6 +26,6 @@ Nomes padronizados: `meta_plataform` vira `meta_platform` (grafia correta) e `me
 
 ## Optional ideas
 
-- Mostrar esses dados no modal do lead, na seção de origem/UTMs.
-- Incluir os campos na exportação CSV.
-- Reconhecer o canal "Meta Ads" automaticamente quando `meta_campaign_name` estiver preenchido.
+- Mostrar esses dados no modal do lead, na seção de origem/UTMs. Sim
+- Incluir os campos na exportação CSV. Sim
+- Reconhecer o canal "Meta Ads" automaticamente quando `meta_campaign_name` estiver preenchido. Sim

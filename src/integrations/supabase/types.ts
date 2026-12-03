@@ -162,6 +162,12 @@ export type Database = {
           investimento_valor: number | null
           landing_page: string | null
           mensagem: string | null
+          meta_ad_name: string | null
+          meta_adset_name: string | null
+          meta_campaign_name: string | null
+          meta_form_name: string | null
+          meta_platform: string | null
+          meta_respostas_formulario: Json | null
           motivo_perda: string | null
           nome: string
           quality_score: number | null
@@ -195,6 +201,12 @@ export type Database = {
           investimento_valor?: number | null
           landing_page?: string | null
           mensagem?: string | null
+          meta_ad_name?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_name?: string | null
+          meta_form_name?: string | null
+          meta_platform?: string | null
+          meta_respostas_formulario?: Json | null
           motivo_perda?: string | null
           nome: string
           quality_score?: number | null
@@ -227,6 +239,12 @@ export type Database = {
           investimento_valor?: number | null
           landing_page?: string | null
           mensagem?: string | null
+          meta_ad_name?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_name?: string | null
+          meta_form_name?: string | null
+          meta_platform?: string | null
+          meta_respostas_formulario?: Json | null
           motivo_perda?: string | null
           nome?: string
           quality_score?: number | null

@@ -43,6 +43,13 @@
       "when": 1796333283558,
       "tag": "0005_revoke_inactive_seller_access",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796339151195,
+      "tag": "0006_leads_meta_ads_fields",
+      "breakpoints": true
     }
   ]
 }

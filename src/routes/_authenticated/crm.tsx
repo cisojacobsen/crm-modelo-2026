@@ -118,6 +118,12 @@ type Lead = {
   wbraid: string | null;
   gbraid: string | null;
   referrer: string | null;
+  meta_platform: string | null;
+  meta_campaign_name: string | null;
+  meta_adset_name: string | null;
+  meta_ad_name: string | null;
+  meta_form_name: string | null;
+  meta_respostas_formulario: unknown;
   created_at: string;
 };
 
