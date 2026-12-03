@@ -215,13 +215,23 @@ export function hasMetaData(lead: LeadTracking): boolean {
   );
 }
 
+/** Converte o código de plataforma da Meta (fb, ig, an, msg) em nome legível. */
+export function metaPlatformLabel(value: string | null | undefined): string {
+  const v = (value ?? "").trim();
+  const map: Record<string, string> = {
+    fb: "Facebook", facebook: "Facebook", ig: "Instagram", instagram: "Instagram",
+    an: "Audience Network", audience_network: "Audience Network", msg: "Messenger", messenger: "Messenger",
+  };
+  return map[v.toLowerCase()] ?? v;
+}
+
 /** Dados de marketing da Meta para exibição no detalhe do lead. */
 export function metaSummary(lead: LeadTracking) {
   const rows: Array<{ label: string; value: string }> = [];
   const push = (label: string, value: string | null | undefined) => {
     if (value) rows.push({ label, value });
   };
-  push("Plataforma", lead.meta_platform);
+  push("Plataforma", metaPlatformLabel(lead.meta_platform));
   push("Campanha", lead.meta_campaign_name);
   push("Conjunto de anúncios", lead.meta_adset_name);
   push("Anúncio", lead.meta_ad_name);
