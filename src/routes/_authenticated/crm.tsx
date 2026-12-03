@@ -649,7 +649,7 @@ function CrmPage() {
                       <p className="mt-2 text-base font-bold">
                         {lead.investimento_valor != null
                           ? BRL.format(lead.investimento_valor)
-                          : (INVESTIMENTO_LABELS[lead.investimento ?? ""] ?? "Sem valor")}
+                          : (INVESTIMENTO_LABELS[lead.investimento ?? ""] ?? "0,00")}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs">
                         <Badge variant="outline" className="gap-1 font-normal">
@@ -1412,7 +1412,7 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                         <span className="font-semibold">
                           {lead.investimento_valor != null
                             ? BRL.format(lead.investimento_valor)
-                            : (INVESTIMENTO_LABELS[lead.investimento ?? ""] ?? "Valor não informado")}
+                            : (INVESTIMENTO_LABELS[lead.investimento ?? ""] ?? "0,00")}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1430,7 +1430,9 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                 <div className="space-y-2 rounded-lg border border-border p-3">
                   <div className="flex items-center gap-2">
                     <Tag className="h-4 w-4 text-muted-foreground" />
-                    <h3 className="text-sm font-semibold">{hasMetaData(lead) ? "Origem / Meta Ads" : "Origem / UTMs"}</h3>
+                    <h3 className="text-sm font-semibold">
+                      {hasMetaData(lead) ? "Origem / Meta Ads" : "Origem / UTMs"}
+                    </h3>
                     <Badge variant="outline" className="font-normal">
                       {resolveChannel(lead)}
                     </Badge>
