@@ -83,6 +83,8 @@ export const Route = createFileRoute("/_authenticated/crm")({
       { property: "og:title", content: "Funil de vendas — Modelo CRM 2026" },
       { property: "og:description", content: "Gestão de oportunidades e leads." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CrmPage,

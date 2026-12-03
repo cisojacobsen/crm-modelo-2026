@@ -17,6 +17,8 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Acesso — Modelo CRM 2026" },
       { property: "og:description", content: "Área restrita da equipe comercial." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,

@@ -21,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/tarefas")({
       { property: "og:title", content: "Tarefas — Modelo CRM 2026" },
       { property: "og:description", content: "Agenda de tarefas comerciais do funil." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: TarefasPage,

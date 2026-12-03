@@ -41,7 +41,7 @@ Quando iniciar a customização para um novo cliente, a IA deve focar nos seguin
 3. Ajustar as variáveis de cor primária e tipografia em `src/styles.css` para bater com o branding do cliente.
 4. Expandir campos customizados de Leads de forma incremental no Drizzle sem quebrar as views padrões existentes.
 
-- Access model: admins see everything; sellers see only leads/tasks whose responsavel_id maps to a responsaveis row with their user_id (via `current_responsavel_ids()` in RLS). Why: per-seller isolation enforced in the database.
+- Access model: admins see everything; sellers require an active linked responsaveis row for membership and assigned lead/task access (via `is_crm_member()` and `current_responsavel_ids()` in RLS). Why: removing or deactivating a seller revokes access even with an existing session.
 - Creating a seller always goes through `createUser` (users.functions.ts), which creates the login and the linked responsaveis row together. Why: no responsável without an account.
 - Open queue: sellers see/claim unassigned leads in stage "novos"; a seller may only set responsavel_id to self or NULL (RLS WITH CHECK). Why: first-come lead pickup without seller-to-seller transfers.
 - Database base schema: `drizzle/migrations/0004_schema_base_crm_modelo.sql` is an idempotent full schema; 0000–0003 are commented out (consolidated into it). New migrations go after it. Why: forks with an empty database get the full CRM schema automatically. The private storage bucket `lead-attachments` must still be created with the storage tool in each new fork.

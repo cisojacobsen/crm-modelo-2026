@@ -16,6 +16,8 @@ export const Route = createFileRoute("/reset-password")({
       { property: "og:title", content: "Redefinir senha — Modelo CRM 2026" },
       { property: "og:description", content: "Defina uma nova senha de acesso ao CRM." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ResetPasswordPage,
