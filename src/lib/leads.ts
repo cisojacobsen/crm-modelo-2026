@@ -199,12 +199,33 @@ export function utmSummary(lead: LeadTracking & { utm_term?: string | null; utm_
   push("Conteúdo (utm_content)", lead.utm_content);
   push("Google Click ID", lead.gclid ?? lead.wbraid ?? lead.gbraid);
   push("Referrer", lead.referrer);
-  push("Meta: plataforma", lead.meta_platform);
-  push("Meta: campanha", lead.meta_campaign_name);
-  push("Meta: conjunto de anúncios", lead.meta_adset_name);
-  push("Meta: anúncio", lead.meta_ad_name);
-  push("Meta: formulário", lead.meta_form_name);
-  push("Meta: respostas do formulário", formatMetaRespostas(lead.meta_respostas_formulario));
   return rows;
 }
 
+
+/** True quando o lead tem algum dado de marketing da Meta. */
+export function hasMetaData(lead: LeadTracking): boolean {
+  return Boolean(
+    lead.meta_platform ||
+      lead.meta_campaign_name ||
+      lead.meta_adset_name ||
+      lead.meta_ad_name ||
+      lead.meta_form_name ||
+      formatMetaRespostas(lead.meta_respostas_formulario),
+  );
+}
+
+/** Dados de marketing da Meta para exibição no detalhe do lead. */
+export function metaSummary(lead: LeadTracking) {
+  const rows: Array<{ label: string; value: string }> = [];
+  const push = (label: string, value: string | null | undefined) => {
+    if (value) rows.push({ label, value });
+  };
+  push("Plataforma", lead.meta_platform);
+  push("Campanha", lead.meta_campaign_name);
+  push("Conjunto de anúncios", lead.meta_adset_name);
+  push("Anúncio", lead.meta_ad_name);
+  push("Formulário", lead.meta_form_name);
+  push("Respostas do formulário", formatMetaRespostas(lead.meta_respostas_formulario));
+  return rows;
+}

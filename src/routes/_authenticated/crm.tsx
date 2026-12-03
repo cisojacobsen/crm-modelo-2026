@@ -48,6 +48,8 @@ import {
   maskPhone,
   channelLabel,
   resolveChannel,
+  hasMetaData,
+  metaSummary,
   utmSummary,
   type Stage,
 } from "@/lib/leads";
@@ -1428,14 +1430,14 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                 <div className="space-y-2 rounded-lg border border-border p-3">
                   <div className="flex items-center gap-2">
                     <Tag className="h-4 w-4 text-muted-foreground" />
-                    <h3 className="text-sm font-semibold">Origem / UTMs</h3>
+                    <h3 className="text-sm font-semibold">{hasMetaData(lead) ? "Origem / Meta Ads" : "Origem / UTMs"}</h3>
                     <Badge variant="outline" className="font-normal">
                       {resolveChannel(lead)}
                     </Badge>
                   </div>
-                  {utmSummary(lead).length > 0 ? (
+                  {(hasMetaData(lead) ? metaSummary(lead) : utmSummary(lead)).length > 0 ? (
                     <div className="grid gap-1 text-xs sm:grid-cols-2">
-                      {utmSummary(lead).map((row) => (
+                      {(hasMetaData(lead) ? metaSummary(lead) : utmSummary(lead)).map((row) => (
                         <div key={row.label} className="flex flex-col">
                           <span className="text-muted-foreground">{row.label}</span>
                           <span className="break-all font-medium">{row.value}</span>
@@ -1443,7 +1445,7 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-muted-foreground">Nenhuma UTM registrada para este lead.</p>
+                    <p className="text-xs text-muted-foreground">Nenhuma origem registrada para este lead.</p>
                   )}
                 </div>
 
