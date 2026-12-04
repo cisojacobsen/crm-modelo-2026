@@ -290,3 +290,33 @@
     scroll-behavior: auto;
   }
 }
+
+/* Shared categorical palette: stored keys resolve to theme-aware colors. */
+:root {
+  --tag-azul: oklch(0.45 0.15 250);
+  --tag-verde: oklch(0.42 0.12 155);
+  --tag-vermelho: oklch(0.48 0.18 25);
+  --tag-ambar: oklch(0.44 0.11 70);
+  --tag-violeta: oklch(0.46 0.16 305);
+  --tag-cinza: oklch(0.45 0.01 250);
+}
+.dark {
+  --tag-azul: oklch(0.8 0.11 250);
+  --tag-verde: oklch(0.8 0.13 155);
+  --tag-vermelho: oklch(0.8 0.11 25);
+  --tag-ambar: oklch(0.85 0.12 80);
+  --tag-violeta: oklch(0.8 0.12 305);
+  --tag-cinza: oklch(0.8 0.01 250);
+}
+[data-tag-color="azul"] { --tag-tone: var(--tag-azul); }
+[data-tag-color="verde"] { --tag-tone: var(--tag-verde); }
+[data-tag-color="vermelho"] { --tag-tone: var(--tag-vermelho); }
+[data-tag-color="ambar"] { --tag-tone: var(--tag-ambar); }
+[data-tag-color="violeta"] { --tag-tone: var(--tag-violeta); }
+[data-tag-color="cinza"] { --tag-tone: var(--tag-cinza); }
+.lead-tag {
+  color: var(--tag-tone, var(--tag-cinza));
+  background: color-mix(in oklab, var(--tag-tone, var(--tag-cinza)) 10%, var(--card));
+  border-color: color-mix(in oklab, var(--tag-tone, var(--tag-cinza)) 35%, var(--border));
+}
+.tag-swatch { background: var(--tag-tone); }

@@ -57,6 +57,9 @@ import { responsaveisQuery, motivosPerdaQuery, toDateInput, type Tarefa, type Re
 import { leadsToCsv, downloadCsv } from "@/lib/export-csv";
 import { cn } from "@/lib/utils";
 import { STAGE_STYLE } from "@/lib/stage-style";
+import { tagsQuery, leadTagsQuery, matchesTags } from "@/lib/tags";
+import { TagBadge, TagsManager, LeadTagsEditor } from "@/components/lead-tags";
+import { Checkbox } from "@/components/ui/checkbox";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -141,6 +144,8 @@ function CrmPage() {
   const [responsavelFilter, setResponsavelFilter] = useState<string>("todos");
   const [motivoFilter, setMotivoFilter] = useState<string>("todos");
   const [canalFilter, setCanalFilter] = useState<string>("todos");
+  const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [tagsOpen, setTagsOpen] = useState(false);
   const [selected, setSelected] = useState<Lead | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [equipeOpen, setEquipeOpen] = useState(false);
@@ -159,6 +164,13 @@ function CrmPage() {
     },
   });
 
+  const tags = useQuery(tagsQuery);
+  const tagLinks = useQuery(leadTagsQuery);
+  const tagsByLead = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const link of tagLinks.data ?? []) map.set(link.lead_id, [...(map.get(link.lead_id) ?? []), link.tag_id]);
+    return map;
+  }, [tagLinks.data]);
   const responsaveis = useQuery(responsaveisQuery);
   const motivos = useQuery(motivosPerdaQuery);
   const responsavelById = useMemo(() => {
@@ -192,6 +204,7 @@ function CrmPage() {
         return false;
       if (motivoFilter !== "todos" && (l.motivo_perda ?? "") !== motivoFilter) return false;
       if (canalFilter !== "todos" && resolveChannel(l) !== canalFilter) return false;
+      if (!matchesTags(tagsByLead.get(l.id) ?? [], tagFilter)) return false;
       if (fechamentoFrom || fechamentoTo) {
         if (l.status !== "ganho" && l.status !== "abandonado") return false;
         const closed = l.fechado_em ? new Date(l.fechado_em) : null;
@@ -211,6 +224,8 @@ function CrmPage() {
     responsavelFilter,
     motivoFilter,
     canalFilter,
+    tagFilter,
+    tagsByLead,
   ]);
 
   function clearFilters() {
@@ -222,6 +237,7 @@ function CrmPage() {
     setResponsavelFilter("todos");
     setMotivoFilter("todos");
     setCanalFilter("todos");
+    setTagFilter([]);
   }
 
   const statusLabels: Record<string, string> = {
@@ -275,6 +291,10 @@ function CrmPage() {
       value: canalFilter,
       clear: () => setCanalFilter("todos"),
     });
+
+  for (const id of tagFilter) {
+    activeFilters.push({ key: `tag-${id}`, label: "Tag", value: tags.data?.find(t => t.id === id)?.nome ?? "—", clear: () => setTagFilter(current => current.filter(value => value !== id)) });
+  }
 
   // Mantém o lead aberto sincronizado com os dados mais recentes
   useEffect(() => {
@@ -359,7 +379,8 @@ function CrmPage() {
       return;
     }
 
-    const csv = leadsToCsv(filtered, (id) => (id ? (responsavelById.get(id)?.nome ?? "") : ""));
+    const exportLeads = filtered.map(l => ({ ...l, tags: (tags.data ?? []).filter(t => (tagsByLead.get(l.id) ?? []).includes(t.id)).map(t => t.nome) }));
+    const csv = leadsToCsv(exportLeads, (id) => (id ? (responsavelById.get(id)?.nome ?? "") : ""));
     downloadCsv(`leads-${toDateInput(new Date())}.csv`, csv);
     toast.success(`${filtered.length} lead(s) exportado(s).`);
     setExportOpen(false);
@@ -428,6 +449,7 @@ function CrmPage() {
               <Users className="mr-1 h-4 w-4" /> Responsáveis
             </Button>
           )}
+          {isAdminUser && <Button variant="outline" onClick={() => setTagsOpen(true)}><Tag className="mr-1 h-4 w-4" />Tags</Button>}
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="mr-1 h-4 w-4" /> Nova oportunidade
           </Button>
@@ -576,6 +598,14 @@ function CrmPage() {
               </div>
             </div>
 
+            <fieldset className="space-y-3">
+              <legend className="text-xs font-medium uppercase text-muted-foreground">Tags — qualquer uma</legend>
+              <div className="max-h-48 space-y-3 overflow-y-auto">
+                {(tags.data ?? []).map(tag => <Label key={tag.id} className="flex cursor-pointer items-center gap-2"><Checkbox aria-label={`Filtrar tag ${tag.nome}`} checked={tagFilter.includes(tag.id)} onCheckedChange={checked => setTagFilter(current => checked === true ? [...current, tag.id] : current.filter(id => id !== tag.id))} /><TagBadge tag={tag} /></Label>)}
+                {tags.data?.length === 0 && <p className="text-xs text-muted-foreground">Nenhuma tag cadastrada.</p>}
+              </div>
+            </fieldset>
+
             <div className="flex gap-2 border-t pt-4">
               <Button variant="outline" className="flex-1" onClick={clearFilters} disabled={activeFilters.length === 0}>
                 Limpar
@@ -588,7 +618,7 @@ function CrmPage() {
         </SheetContent>
       </Sheet>
 
-      {leadsQuery.isLoading ? (
+      {leadsQuery.isLoading || tags.isLoading || tagLinks.isLoading ? (
         <p className="text-sm text-muted-foreground">Carregando leads...</p>
       ) : (
         <StageBoard>
@@ -663,6 +693,10 @@ function CrmPage() {
                             : "Sem responsável"}
                         </Badge>
                       </div>
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {(tags.data ?? []).filter(t => (tagsByLead.get(lead.id) ?? []).includes(t.id)).slice(0, 3).map(tag => <TagBadge key={tag.id} tag={tag} />)}
+                        {(tagsByLead.get(lead.id)?.length ?? 0) > 3 && <Badge variant="secondary">+{(tagsByLead.get(lead.id)?.length ?? 0) - 3}</Badge>}
+                      </div>
                     </button>
                   ))}
                   {items.length === 0 && <p className="px-1 text-xs text-muted-foreground">Arraste cards para cá</p>}
@@ -673,6 +707,7 @@ function CrmPage() {
         </StageBoard>
       )}
 
+      {isAdminUser && <TagsManager open={tagsOpen} onOpenChange={setTagsOpen} />}
       <CreateLeadDialog open={createOpen} onOpenChange={setCreateOpen} />
       <ResponsaveisDialog open={equipeOpen} onOpenChange={setEquipeOpen} />
       <LeadDetailDialog lead={selected} onClose={() => setSelected(null)} />
@@ -1280,6 +1315,8 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                 )}
               </div>
             </div>
+
+            <LeadTagsEditor key={lead.id} leadId={lead.id} isAdmin={isAdmin} canEdit={isAdmin || Boolean(meuResp?.ativo && lead.responsavel_id === meuResp.id)} />
 
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="min-w-0 space-y-3">

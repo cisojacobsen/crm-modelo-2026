@@ -60,6 +60,7 @@ function fmtTipos(tipos: unknown): string {
 
 export type ExportableLead = LeadTracking & {
   id: string;
+  tags?: string[];
   nome: string;
   telefone: string;
   email?: string | null;
@@ -97,6 +98,7 @@ const HEADERS = [
   "Qualidade",
   "Motivo da perda",
   "Responsável",
+  "Tags",
   "Canal",
   "utm_source",
   "utm_medium",
@@ -140,6 +142,7 @@ export function leadsToCsv(
     l.quality_score ?? "",
     l.motivo_perda ?? "",
     responsavelNome(l.responsavel_id),
+    (l.tags ?? []).join(", "),
     resolveChannel(l),
     l.utm_source ?? "",
     l.utm_medium ?? "",
