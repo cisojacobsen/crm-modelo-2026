@@ -145,3 +145,22 @@ export const deleteUser = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const setUserPassword = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; password: string }) => {
+    const password = String(d.password ?? "");
+    if (password.length < 8) throw new Error("Senha precisa de 8+ caracteres.");
+    if (password.length > 72) throw new Error("Senha muito longa (máx. 72 caracteres).");
+    return { userId: String(d.userId), password };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    if (data.userId === context.userId)
+      throw new Error("Para alterar sua própria senha, use \"Alterar minha senha\" no menu.");
+    const sb = await admin();
+    await assertNotOwner(sb, data.userId);
+    const { error } = await sb.auth.admin.updateUserById(data.userId, { password: data.password });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

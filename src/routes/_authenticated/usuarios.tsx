@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ShieldCheck, UserPlus, Ban, Trash2, Eye, EyeOff } from "lucide-react";
+import { ShieldCheck, UserPlus, Ban, Trash2, Eye, EyeOff, KeyRound } from "lucide-react";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { listUsers, createUser, setUserAdmin, setUserBlocked, deleteUser, type AppUser } from "@/lib/users.functions";
+import { listUsers, createUser, setUserAdmin, setUserBlocked, deleteUser, setUserPassword, type AppUser } from "@/lib/users.functions";
 
 export const Route = createFileRoute("/_authenticated/usuarios")({
   head: () => ({
@@ -70,6 +70,19 @@ function UsuariosAdmin() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ nome: "", email: "", password: "", isAdmin: false });
   const [show, setShow] = useState(false);
+  const setPassword = useServerFn(setUserPassword);
+  const [pwUser, setPwUser] = useState<AppUser | null>(null);
+  const [newPw, setNewPw] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const pwM = useMutation({
+    mutationFn: () => setPassword({ data: { userId: pwUser!.id, password: newPw } }),
+    onSuccess: () => {
+      toast.success("Senha do usuário alterada.");
+      setPwUser(null);
+      setNewPw("");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const me = useQuery({
     queryKey: ["me"],
@@ -187,6 +200,14 @@ function UsuariosAdmin() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        disabled={isMe || u.auto_admin}
+                        onClick={() => { setPwUser(u); setNewPw(""); setShowPw(false); }}
+                      >
+                        <KeyRound className="mr-1 h-4 w-4" /> Senha
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         disabled={isMe || u.auto_admin || blockM.isPending}
                         onClick={() => blockM.mutate({ userId: u.id, blocked: !u.banned })}
                       >
@@ -220,6 +241,42 @@ function UsuariosAdmin() {
           </tbody>
         </table>
       </div>
+
+      <Dialog open={!!pwUser} onOpenChange={(v) => !v && setPwUser(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Alterar senha</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">Defina uma nova senha para {pwUser?.email}.</p>
+          <div className="space-y-1">
+            <Label htmlFor="admin-new-pw">Nova senha</Label>
+            <div className="relative">
+              <Input
+                id="admin-new-pw"
+                type={showPw ? "text" : "password"}
+                placeholder="Mínimo 8 caracteres"
+                autoComplete="new-password"
+                value={newPw}
+                onChange={(e) => setNewPw(e.target.value)}
+              />
+              <button
+                type="button"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+                onClick={() => setShowPw(!showPw)}
+                aria-label={showPw ? "Ocultar senha" : "Mostrar senha"}
+              >
+                {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setPwUser(null)}>Cancelar</Button>
+            <Button disabled={pwM.isPending || newPw.length < 8} onClick={() => pwM.mutate()}>
+              {pwM.isPending ? "Salvando..." : "Salvar nova senha"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

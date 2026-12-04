@@ -1,13 +1,14 @@
 import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import logoAsset from "@/assets/logo-evolutie-crm.webp.asset.json";
-import { LayoutDashboard, KanbanSquare, LogOut, ListChecks, Users, Menu, Download } from "lucide-react";
+import { LayoutDashboard, KanbanSquare, LogOut, ListChecks, Users, Menu, Download, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useIsAdmin } from "@/hooks/use-is-admin";
+import { ChangePasswordDialog } from "@/components/change-password-dialog";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -25,6 +26,7 @@ function AuthenticatedLayout() {
   const queryClient = useQueryClient();
   const { isAdmin } = useIsAdmin();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
   const onCrm = useRouterState({ select: (s) => s.location.pathname.startsWith("/crm") });
   const fire = (name: string) => {
     setMenuOpen(false);
@@ -58,6 +60,12 @@ function AuthenticatedLayout() {
         </nav>
         <div className="border-t border-sidebar-border p-3">
           <p className="truncate px-2 pb-2 text-xs text-sidebar-foreground/60">{user?.email}</p>
+          <button
+            onClick={() => setPwOpen(true)}
+            className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-sidebar-accent"
+          >
+            <KeyRound className="h-4 w-4" /> Alterar minha senha
+          </button>
           <button
             onClick={handleSignOut}
             className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-sidebar-accent"
@@ -98,6 +106,12 @@ function AuthenticatedLayout() {
               <div className="border-t border-sidebar-border p-3">
                 <p className="truncate px-2 pb-2 text-xs text-sidebar-foreground/60">{user?.email}</p>
                 <button
+                  onClick={() => { setMenuOpen(false); setPwOpen(true); }}
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-sidebar-accent"
+                >
+                  <KeyRound className="h-4 w-4" /> Alterar minha senha
+                </button>
+                <button
                   onClick={handleSignOut}
                   className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-sidebar-accent"
                 >
@@ -110,6 +124,7 @@ function AuthenticatedLayout() {
         <main className="min-w-0 flex-1">
           <Outlet />
         </main>
+        <ChangePasswordDialog open={pwOpen} onOpenChange={setPwOpen} email={user?.email} />
       </div>
     </div>
   );
