@@ -49,3 +49,4 @@ Quando iniciar a customização para um novo cliente, a IA deve focar nos seguin
 
 - Lead tags use a normalized catalog and join table; RLS permits catalog writes only to admins and assignments only to admins or active assigned sellers. Why: consistent classification without exposing other sellers’ leads.
 - Tag colors store palette keys resolved by global theme tokens. Why: readable badges in both themes without arbitrary inline colors.
+- Loss reasons (`motivos_perda`): any CRM member may add a reason (from the lost-lead modal), only admins edit/deactivate; names are unique case-insensitively; default reasons are seeded idempotently in a migration. Why: shared reusable list, and forks start with the defaults.

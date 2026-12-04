@@ -1,0 +1,1 @@
+REVOKE ALL ON public.motivos_perda FROM anon;

@@ -64,6 +64,20 @@
       "when": 1796384776919,
       "tag": "0008_restrict_tag_default_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796387990797,
+      "tag": "0009_motivos_perda_personalizados",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796388026596,
+      "tag": "0010_motivos_perda_revoke_anon",
+      "breakpoints": true
     }
   ]
 }

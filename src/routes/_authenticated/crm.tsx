@@ -1210,9 +1210,32 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
     window.open(data.signedUrl, "_blank", "noopener");
   }
 
+  const motivoNovo = motivoId === "__novo__";
   const motivoSelecionado = (motivos.data ?? []).find((m) => m.id === motivoId);
-  const motivoFinal =
-    motivoSelecionado?.motivo === "Outro" ? motivoOutro.trim() : (motivoSelecionado?.motivo ?? "").trim();
+  const motivoFinal = motivoNovo
+    ? motivoOutro.trim().replace(/\s+/g, " ")
+    : motivoSelecionado?.motivo === "Outro"
+      ? motivoOutro.trim()
+      : (motivoSelecionado?.motivo ?? "").trim();
+  const confirmarPerda = async () => {
+    try {
+      let motivo = motivoFinal;
+      if (motivoNovo) {
+        const existente = (motivos.data ?? []).find(
+          (m) => m.motivo.trim().toLowerCase() === motivo.toLowerCase(),
+        );
+        if (existente) motivo = existente.motivo;
+        else {
+          const { error } = await supabase.from("motivos_perda").insert({ motivo });
+          if (error && error.code !== "23505") throw error;
+          queryClient.invalidateQueries({ queryKey: motivosPerdaQuery.queryKey });
+        }
+      }
+      setStatus.mutate({ status: "abandonado", motivoPerda: motivo });
+    } catch (err) {
+      toast.error(friendlyError(err as Error));
+    }
+  };
 
   return (
     <Dialog open={Boolean(lead)} onOpenChange={(v) => !v && onClose()}>
@@ -1515,8 +1538,18 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                               {m.motivo}
                             </SelectItem>
                           ))}
+                          <SelectItem value="__novo__">+ Adicionar novo motivo</SelectItem>
                         </SelectContent>
                       </Select>
+                      {motivoNovo && (
+                        <Input
+                          value={motivoOutro}
+                          onChange={(e) => setMotivoOutro(e.target.value)}
+                          placeholder="Novo motivo (fica salvo na lista) *"
+                          maxLength={120}
+                          autoFocus
+                        />
+                      )}
                       {motivoSelecionado?.motivo === "Outro" && (
                         <Textarea
                           value={motivoOutro}
@@ -1528,8 +1561,17 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancelar</AlertDialogCancel>
                         <AlertDialogAction
-                          disabled={!motivoSelecionado || setStatus.isPending}
+                          disabled={(!motivoSelecionado && !motivoNovo) || setStatus.isPending}
                           onClick={(e) => {
+                            if (motivoNovo) {
+                              if (motivoFinal.length < 3) {
+                                e.preventDefault();
+                                toast.error("Digite o novo motivo (mínimo 3 caracteres).");
+                                return;
+                              }
+                              void confirmarPerda();
+                              return;
+                            }
                             if (!motivoSelecionado) {
                               e.preventDefault();
                               toast.error("É obrigatório informar o motivo da perda.");
