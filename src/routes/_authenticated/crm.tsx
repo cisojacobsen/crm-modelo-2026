@@ -1210,13 +1210,20 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
     onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
-  async function openAttachment(path: string) {
-    const { data, error } = await supabase.storage.from("lead-attachments").createSignedUrl(path, 30);
+  async function openAttachment(path: string, fileName: string) {
+    const { data, error } = await supabase.storage.from("lead-attachments").download(path);
     if (error || !data) {
-      toast.error("Não foi possível abrir o anexo.");
+      toast.error("Não foi possível baixar o anexo.");
       return;
     }
-    window.open(data.signedUrl, "_blank", "noopener");
+    const url = URL.createObjectURL(data);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   const motivoNovo = motivoId === "__novo__";
@@ -1698,7 +1705,7 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                           {entry.attachments.map((a) => (
                             <button
                               key={a.id}
-                              onClick={() => openAttachment(a.file_path)}
+                              onClick={() => openAttachment(a.file_path, a.file_name)}
                               className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-xs hover:bg-accent hover:text-accent-foreground"
                             >
                               <Paperclip className="h-3 w-3" />
