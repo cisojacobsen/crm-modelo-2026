@@ -1122,7 +1122,15 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
 
       if (files && files.length > 0) {
         for (const file of Array.from(files)) {
-          const path = `${lead!.id}/${crypto.randomUUID()}-${file.name}`;
+          const safeName =
+            file.name
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .replace(/[^a-zA-Z0-9._-]+/g, "-")
+              .replace(/-+/g, "-")
+              .replace(/^-|-$/g, "")
+              .slice(-120) || "arquivo";
+          const path = `${lead!.id}/${crypto.randomUUID()}-${safeName}`;
           const { error: upErr } = await supabase.storage.from("lead-attachments").upload(path, file);
           if (upErr) throw upErr;
           const { error: metaErr } = await supabase.from("lead_attachments").insert({
