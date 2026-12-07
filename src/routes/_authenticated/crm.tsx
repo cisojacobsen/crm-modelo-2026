@@ -987,6 +987,7 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   const [files, setFiles] = useState<FileList | null>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   const [motivoId, setMotivoId] = useState("");
   const [motivoOutro, setMotivoOutro] = useState("");
   const [perdaOpen, setPerdaOpen] = useState(false);
@@ -1637,18 +1638,38 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                     <MessageSquare className="h-4 w-4" /> Nova anotação
                   </Label>
                   <Textarea
+                    ref={noteRef}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Registre o contato, orçamento enviado, visita agendada..."
                   />
-                  <input
-                    type="file"
-                    multiple
-                    onChange={(e) => setFiles(e.target.files)}
-                    className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-secondary file:px-3 file:py-1.5 file:text-xs"
-                  />
-                  <Button size="sm" disabled={!note || addNote.isPending} onClick={() => addNote.mutate()}>
-                    {addNote.isPending ? "Salvando..." : "Adicionar à timeline"}
+                  <label className="flex w-full cursor-pointer items-center gap-2 rounded-md border border-input bg-secondary px-3 py-2 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground">
+                    <Paperclip className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">
+                      {files && files.length > 0
+                        ? `${files.length} arquivo${files.length > 1 ? "s" : ""} selecionado${files.length > 1 ? "s" : ""}`
+                        : "Escolher arquivos"}
+                    </span>
+                    <input
+                      type="file"
+                      multiple
+                      onChange={(e) => setFiles(e.target.files)}
+                      className="sr-only"
+                    />
+                  </label>
+                  <Button
+                    size="sm"
+                    disabled={addNote.isPending}
+                    onClick={() => {
+                      if (!note.trim() && (!files || files.length === 0)) {
+                        toast.error("Escreva uma anotação ou anexe arquivos para adicionar.");
+                        noteRef.current?.focus();
+                        return;
+                      }
+                      addNote.mutate();
+                    }}
+                  >
+                    {addNote.isPending ? "Salvando..." : "Adicionar anotação"}
                   </Button>
                 </div>
 
