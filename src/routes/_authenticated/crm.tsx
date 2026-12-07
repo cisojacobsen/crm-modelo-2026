@@ -1210,6 +1210,40 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
     onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
+  const [editNoteId, setEditNoteId] = useState<string | null>(null);
+  const [editNoteText, setEditNoteText] = useState("");
+
+  const updateNote = useMutation({
+    mutationFn: async ({ id, content }: { id: string; content: string }) => {
+      const { error } = await supabase.from("lead_notes").update({ content }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["lead-timeline", lead?.id] });
+      setEditNoteId(null);
+      toast.success("Anotação atualizada.");
+    },
+    onError: (e: Error) => toast.error(friendlyError(e)),
+  });
+
+  const deleteNote = useMutation({
+    mutationFn: async (entry: TimelineEntry) => {
+      if (entry.attachments.length > 0) {
+        const { error: stErr } = await supabase.storage
+          .from("lead-attachments")
+          .remove(entry.attachments.map((a) => a.file_path));
+        if (stErr) throw stErr;
+      }
+      const { error } = await supabase.from("lead_notes").delete().eq("id", entry.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["lead-timeline", lead?.id] });
+      toast.success("Item removido do histórico.");
+    },
+    onError: (e: Error) => toast.error(friendlyError(e)),
+  });
+
   async function openAttachment(path: string, fileName: string) {
     const { data, error } = await supabase.storage.from("lead-attachments").download(path);
     if (error || !data) {
@@ -1696,10 +1730,69 @@ function LeadDetailDialog({ lead, onClose }: { lead: Lead | null; onClose: () =>
                   )}
                   {timeline.data?.map((entry) => (
                     <div key={entry.id} className="rounded-lg border border-border p-3">
-                      <p className="text-xs text-muted-foreground">
-                        {format(new Date(entry.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
-                      </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm">{entry.content}</p>
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                        <p className="min-w-0 text-xs text-muted-foreground">
+                          {format(new Date(entry.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                        </p>
+                        {(isAdmin || Boolean(meuResp && lead.responsavel_id === meuResp.id)) && editNoteId !== entry.id && (
+                          <div className="flex shrink-0 gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              aria-label="Editar anotação"
+                              onClick={() => {
+                                setEditNoteId(entry.id);
+                                setEditNoteText(entry.content);
+                              }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label="Remover anotação">
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Remover este item do histórico?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    A anotação{entry.attachments.length > 0 ? " e os arquivos anexados" : ""} serão apagados de vez.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => deleteNote.mutate(entry)}>Remover</AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                        )}
+                      </div>
+                      {editNoteId === entry.id ? (
+                        <div className="mt-2 space-y-2">
+                          <Textarea value={editNoteText} onChange={(e) => setEditNoteText(e.target.value)} rows={3} />
+                          <div className="flex justify-end gap-2">
+                            <Button variant="outline" size="sm" onClick={() => setEditNoteId(null)}>Cancelar</Button>
+                            <Button
+                              size="sm"
+                              disabled={updateNote.isPending}
+                              onClick={() => {
+                                if (!editNoteText.trim() && entry.attachments.length === 0) {
+                                  toast.error("A anotação não pode ficar vazia.");
+                                  return;
+                                }
+                                updateNote.mutate({ id: entry.id, content: editNoteText.trim() });
+                              }}
+                            >
+                              {updateNote.isPending ? "Salvando..." : "Salvar"}
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        entry.content && <p className="mt-1 whitespace-pre-wrap text-sm">{entry.content}</p>
+                      )}
                       {entry.attachments.length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-2">
                           {entry.attachments.map((a) => (
