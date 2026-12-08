@@ -22,6 +22,7 @@ import {
   UserRound,
   Tag,
   Pencil,
+  Search,
   SlidersHorizontal,
   X,
   CalendarIcon,
@@ -134,6 +135,15 @@ type Lead = {
 
 const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
+// Busca por nome tolerante a maiúsculas/minúsculas e acentos
+function normalizarTexto(valor: string) {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 function CrmPage() {
   const queryClient = useQueryClient();
   const [from, setFrom] = useState("");
@@ -145,6 +155,7 @@ function CrmPage() {
   const [motivoFilter, setMotivoFilter] = useState<string>("todos");
   const [canalFilter, setCanalFilter] = useState<string>("todos");
   const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [nomeBusca, setNomeBusca] = useState("");
   const [tagsOpen, setTagsOpen] = useState(false);
   const [selected, setSelected] = useState<Lead | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -192,9 +203,12 @@ function CrmPage() {
     return Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
   }, [leadsQuery.data]);
 
+  const buscaNormalizada = useMemo(() => normalizarTexto(nomeBusca), [nomeBusca]);
+
   const leads = useMemo(() => {
     const all = leadsQuery.data ?? [];
     return all.filter((l) => {
+      if (buscaNormalizada && !normalizarTexto(l.nome).includes(buscaNormalizada)) return false;
       const created = new Date(l.created_at);
       if (from && created < new Date(`${from}T00:00:00`)) return false;
       if (to && created > new Date(`${to}T23:59:59`)) return false;
@@ -226,6 +240,7 @@ function CrmPage() {
     canalFilter,
     tagFilter,
     tagsByLead,
+    buscaNormalizada,
   ]);
 
   function clearFilters() {
@@ -238,6 +253,7 @@ function CrmPage() {
     setMotivoFilter("todos");
     setCanalFilter("todos");
     setTagFilter([]);
+    setNomeBusca("");
   }
 
   const statusLabels: Record<string, string> = {
@@ -290,6 +306,14 @@ function CrmPage() {
       label: "Canal",
       value: canalFilter,
       clear: () => setCanalFilter("todos"),
+    });
+
+  if (buscaNormalizada)
+    activeFilters.push({
+      key: "nome",
+      label: "Nome",
+      value: nomeBusca.trim(),
+      clear: () => setNomeBusca(""),
     });
 
   for (const id of tagFilter) {
@@ -432,6 +456,26 @@ function CrmPage() {
           </p>
         </div>
         <div className="flex min-w-0 flex-wrap gap-2">
+          <div className="relative w-full sm:w-56">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={nomeBusca}
+              onChange={(e) => setNomeBusca(e.target.value)}
+              placeholder="Buscar lead por nome"
+              aria-label="Buscar lead por nome"
+              className="h-9 pl-8 pr-8"
+            />
+            {nomeBusca && (
+              <button
+                type="button"
+                aria-label="Limpar busca por nome"
+                onClick={() => setNomeBusca("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
           <Button variant="outline" onClick={() => setFiltersOpen(true)}>
             <SlidersHorizontal className="mr-1 h-4 w-4" /> Filtrar
             {activeFilters.length > 0 && (
@@ -485,6 +529,20 @@ function CrmPage() {
           </SheetHeader>
 
           <div className="mt-6 space-y-6">
+            <div className="space-y-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Nome do lead</p>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={nomeBusca}
+                  onChange={(e) => setNomeBusca(e.target.value)}
+                  placeholder="Ex.: Maria Souza"
+                  aria-label="Buscar lead por nome nos filtros"
+                  className="pl-8"
+                />
+              </div>
+            </div>
+
             <div className="space-y-3">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Criação do lead</p>
               <div className="grid grid-cols-2 gap-3">
